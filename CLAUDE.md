@@ -13,7 +13,7 @@ The harness is stdlib-only Python; the one dependency is pytest. There is no `re
 - Tests: `python -m pytest tests/ -q`
 - Stop: `docker compose down`
 
-`tests/test_sqlcmd.py` and `tests/test_measure.py::test_measure_returns_plan_and_runs` run real SQL, so they fail unless the container is up and seeded. `test_plans.py`, `test_report.py` and `test_median_is_the_middle_not_the_mean` are offline. CI seeds before running the tests for this reason.
+`tests/test_sqlcmd.py` and `tests/test_measure.py::test_measure_returns_plan_and_runs` run real SQL and carry the `needs_db` marker. With the container stopped they skip, and the skip reason names the commands that start it (`tests/conftest.py`); when `CI` is set nothing is skipped, so they fail unless the container is up and seeded. `test_plans.py`, `test_report.py` and `test_median_is_the_middle_not_the_mean` are offline. CI seeds before running the tests for this reason.
 
 ## Layout
 
@@ -36,5 +36,5 @@ The harness is stdlib-only Python; the one dependency is pytest. There is no `re
 - CI (`.github/workflows/lab.yml`, on push to main and PRs) runs seed, tests, then `python -m lab run`, but does not commit anything back. Regenerated README tables and captures are committed by hand.
 - Plan capture needs `sqlcmd -y 0`; the default display width silently truncates the showplan XML.
 - The SA password (`PlanLab!Passw0rd`) is hardcoded in `docker-compose.yml` and `lab/sqlcmd.py`. It is a throwaway lab credential for a local container.
-- `Makefile` target `up` contains literal `\n` sequences inside its `until` loop (lines 5 to 7). It was not run here (no `make`), and CI uses its own wait loop instead, so treat `make up`, `make seed` and `make run` as unverified.
+- `Makefile` target `up` had literal `\n` sequences inside its `until` loop; they became real line continuations on 2026-11-15 and the loop passes `sh -n`. `make` itself has still never been run here (it is not installed), and CI uses its own wait loop instead, so treat `make up`, `make seed` and `make run` as unverified.
 - Deploy: GitHub Pages, legacy Jekyll build from `main` at the repo root, so a push to `main` publishes. `_config.yml` excludes `lab/`, `tests/`, `Makefile`, `docker-compose.yml` and `LICENSE` from the site. The pathology READMEs are linked as directories, which only work because of the `jekyll-readme-index` plugin.

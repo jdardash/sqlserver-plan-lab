@@ -3,9 +3,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+import pytest
+
 from lab.measure import Measurement, measure
 
 
+@pytest.mark.needs_db
 def test_measure_returns_plan_and_runs():
     m = measure("SELECT COUNT(*) FROM dbo.Orders;", label="count", runs=3)
 

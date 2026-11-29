@@ -7,6 +7,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from lab.sqlcmd import SqlcmdError, run_sql
 
+pytestmark = pytest.mark.needs_db
+
 
 def test_run_sql_returns_output():
     assert "42" in run_sql("SELECT 42 AS answer;")

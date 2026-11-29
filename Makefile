@@ -2,7 +2,9 @@
 
 up:
 	docker compose up -d
-	@until [ "$$(docker inspect --format '{{.State.Health.Status}}' planlab-mssql)" = "healthy" ]; do \n		printf '.'; sleep 2; \n	done; echo " ready"
+	@until [ "$$(docker inspect --format '{{.State.Health.Status}}' planlab-mssql)" = "healthy" ]; do \
+		printf '.'; sleep 2; \
+	done; echo " ready"
 
 seed: up
 	python -m lab seed

@@ -5,3 +5,13 @@ __pycache__/
 
 # Captured plans under results/ are the point of this repository and ARE
 # committed. Nothing there is ignored.
+
+# Secrets and OS junk
+.env
+.env.*
+!.env.example
+node_modules/
+.ruff_cache/
+.DS_Store
+Thumbs.db
+*.log

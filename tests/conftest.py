@@ -3,8 +3,10 @@
 Three tests go through `docker exec` into `planlab-mssql`. On a machine where the
 container is stopped they used to fail with a Docker error, which reads as a broken
 repo in any run that covers several projects. They now skip with the command that
-starts the container. In CI (the `CI` variable is set) nothing is skipped, so a
-container that failed to start still fails the build.
+starts the container. On GitHub Actions (`GITHUB_ACTIONS` is set) nothing is skipped,
+so a container that failed to start still fails the build. Not `CI`: the workspace
+runner (`devx test`) sets CI=true for every repo, which turned a stopped container
+into three failures again (2026-12-04).
 """
 import os
 import subprocess
@@ -40,7 +42,7 @@ def pytest_configure(config):
 
 def pytest_collection_modifyitems(config, items):
     wanted = [item for item in items if "needs_db" in item.keywords]
-    if not wanted or os.environ.get("CI") or container_running():
+    if not wanted or os.environ.get("GITHUB_ACTIONS") or container_running():
         return
     skip = pytest.mark.skip(reason=SKIP_REASON)
     for item in wanted:

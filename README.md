@@ -73,6 +73,18 @@ That starts SQL Server 2022, seeds the schema, measures every pathology, and
 rewrites the table above. The first run pulls a 1.5 GB image and seeds three
 million rows, so budget about five minutes.
 
+## Test
+
+The unit tests cover the harness (plan parsing, report rendering, the `sqlcmd`
+wrapper). The ones that need the database skip themselves when the container is
+not running, so this works with or without Docker:
+
+```bash
+pip install pytest ruff
+python -m pytest tests/ -q
+ruff check .
+```
+
 ## The pathologies
 
 | Directory | What it demonstrates |
